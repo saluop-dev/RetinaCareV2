@@ -1,0 +1,6 @@
+{
+  "name": "RetinaCare",
+  "description": "Diabetic Retinopathy Screening authentication, security, and patient profile platform with Flutter MVVM, Flask REST API, and PostgreSQL RDS schema.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

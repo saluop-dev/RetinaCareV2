@@ -1,0 +1,141 @@
+openapi: 3.0.3
+info:
+  title: RetinaCare API
+  version: 1.0.0
+  description: REST API for RetinaCare Diabetic Retinopathy Screening System (Stories CC-01, CC-02, CC-03, CC-04, CC-05, CC-51, CC-52, CC-55).
+servers:
+  - url: http://localhost:5000/api/v1
+    description: Local Flask Development Server
+components:
+  securitySchemes:
+    BearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+paths:
+  /auth/register:
+    post:
+      summary: CC-01 Register clinician account and dispatch activation OTP
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [full_name, email, medical_license_id, password, role]
+              properties:
+                full_name: { type: string }
+                email: { type: string, format: email }
+                phone_number: { type: string }
+                medical_license_id: { type: string }
+                clinic_name: { type: string }
+                role: { type: string, enum: [clinician, ophthalmologist, admin] }
+                otp_channel: { type: string, enum: [email, sms] }
+                password: { type: string, minLength: 8 }
+      responses:
+        '201': { description: Clinician registered; OTP dispatched }
+  /auth/verify-otp:
+    post:
+      summary: CC-52 Verify Email or SMS OTP to activate account
+      responses:
+        '200': { description: Account verified and activated }
+  /auth/resend-otp:
+    post:
+      summary: CC-52 Resend verification OTP via email or SMS
+      responses:
+        '200': { description: OTP re-dispatched }
+  /auth/login:
+    post:
+      summary: CC-02 Authenticate clinician and issue JWT access + refresh tokens
+      responses:
+        '200': { description: Authenticated with JWT tokens and role permissions }
+  /auth/refresh:
+    post:
+      summary: Refresh expired access token using valid refresh JWT
+      security: [{ BearerAuth: [] }]
+      responses:
+        '200': { description: New access token issued }
+  /auth/security-setup:
+    post:
+      summary: CC-03 Configure 4-digit app lock PIN and biometric unlock preference
+      security: [{ BearerAuth: [] }]
+      responses:
+        '200': { description: Security settings saved }
+  /auth/verify-pin:
+    post:
+      summary: CC-03 Verify 4-digit PIN for application unlock
+      security: [{ BearerAuth: [] }]
+      responses:
+        '200': { description: PIN verified }
+  /auth/change-password:
+    post:
+      summary: CC-51 Change password for authenticated user
+      security: [{ BearerAuth: [] }]
+      responses:
+        '200': { description: Password updated }
+  /auth/forgot-password:
+    post:
+      summary: CC-51 Request password reset OTP via email or SMS
+      responses:
+        '200': { description: Reset OTP dispatched }
+  /auth/reset-password:
+    post:
+      summary: CC-51 Complete password reset with OTP and new password
+      responses:
+        '200': { description: Password reset complete; active sessions revoked }
+  /auth/logout:
+    post:
+      summary: CC-51 Logout current session and blacklist tokens
+      security: [{ BearerAuth: [] }]
+      responses:
+        '200': { description: Session logged out }
+  /auth/logout-all:
+    post:
+      summary: CC-55 Remote logout from all devices
+      security: [{ BearerAuth: [] }]
+      responses:
+        '200': { description: All active sessions and tokens revoked }
+  /sessions:
+    get:
+      summary: CC-55 List active sessions for authenticated user
+      security: [{ BearerAuth: [] }]
+      responses:
+        '200': { description: Active sessions list }
+  /patients:
+    get:
+      summary: CC-05 List and search patient profiles
+      security: [{ BearerAuth: [] }]
+      responses:
+        '200': { description: Array of patient records }
+    post:
+      summary: CC-04 Create a new patient profile
+      security: [{ BearerAuth: [] }]
+      responses:
+        '201': { description: Patient profile created }
+  /patients/{patient_id}:
+    get:
+      summary: CC-05 View individual patient profile
+      security: [{ BearerAuth: [] }]
+      parameters:
+        - name: patient_id
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        '200': { description: Patient profile details }
+    put:
+      summary: CC-05 Update patient profile
+      security: [{ BearerAuth: [] }]
+      parameters:
+        - name: patient_id
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        '200': { description: Patient profile updated }
+  /audit-logs:
+    get:
+      summary: View authentication and patient action audit trail
+      security: [{ BearerAuth: [] }]
+      responses:
+        '200': { description: Audit log records }

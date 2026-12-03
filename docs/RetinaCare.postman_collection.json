@@ -1,0 +1,265 @@
+{
+  "info": {
+    "name": "RetinaCare Auth & Patient Management API",
+    "_postman_id": "9f6b4e10-7c21-4c28-92ea-001122334455",
+    "description": "REST API collection for RetinaCare Diabetic Retinopathy Screening System (User Stories CC-01, CC-02, CC-03, CC-04, CC-05, CC-51, CC-52, CC-55).",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "base_url", "value": "http://localhost:5000/api/v1" },
+    { "key": "access_token", "value": "" },
+    { "key": "refresh_token", "value": "" },
+    { "key": "patient_id", "value": "" },
+    { "key": "otp_code", "value": "" }
+  ],
+  "item": [
+    {
+      "name": "Authentication & Verification",
+      "item": [
+        {
+          "name": "CC-01 Register Clinician",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"full_name\": \"Dr. Maya Lin\",\n  \"email\": \"maya.lin@retinacare.org\",\n  \"phone_number\": \"+14155550199\",\n  \"medical_license_id\": \"MD-OPHTH-4410\",\n  \"clinic_name\": \"Bayview Eye Clinic\",\n  \"role\": \"clinician\",\n  \"otp_channel\": \"email\",\n  \"password\": \"Retina@2026!\"\n}"
+            },
+            "url": { "raw": "{{base_url}}/auth/register", "host": ["{{base_url}}"], "path": ["auth", "register"] }
+          }
+        },
+        {
+          "name": "CC-52 Verify OTP",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"maya.lin@retinacare.org\",\n  \"code\": \"{{otp_code}}\",\n  \"purpose\": \"account_activation\"\n}"
+            },
+            "url": { "raw": "{{base_url}}/auth/verify-otp", "host": ["{{base_url}}"], "path": ["auth", "verify-otp"] }
+          }
+        },
+        {
+          "name": "CC-52 Resend OTP",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"maya.lin@retinacare.org\",\n  \"channel\": \"sms\",\n  \"purpose\": \"account_activation\"\n}"
+            },
+            "url": { "raw": "{{base_url}}/auth/resend-otp", "host": ["{{base_url}}"], "path": ["auth", "resend-otp"] }
+          }
+        },
+        {
+          "name": "CC-02 Login",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const res = pm.response.json();",
+                  "if (res.access_token) pm.collectionVariables.set('access_token', res.access_token);",
+                  "if (res.refresh_token) pm.collectionVariables.set('refresh_token', res.refresh_token);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"dr.jensen@retinacare.org\",\n  \"password\": \"Clinician@2026\",\n  \"device_name\": \"Pixel 8 Pro\",\n  \"device_os\": \"Android 15\"\n}"
+            },
+            "url": { "raw": "{{base_url}}/auth/login", "host": ["{{base_url}}"], "path": ["auth", "login"] }
+          }
+        },
+        {
+          "name": "Refresh Access Token",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{refresh_token}}" }
+            ],
+            "url": { "raw": "{{base_url}}/auth/refresh", "host": ["{{base_url}}"], "path": ["auth", "refresh"] }
+          }
+        },
+        {
+          "name": "CC-51 Change Password",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{access_token}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"current_password\": \"Clinician@2026\",\n  \"new_password\": \"Clinician@2027!\"\n}"
+            },
+            "url": { "raw": "{{base_url}}/auth/change-password", "host": ["{{base_url}}"], "path": ["auth", "change-password"] }
+          }
+        },
+        {
+          "name": "CC-51 Forgot Password",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"dr.jensen@retinacare.org\",\n  \"channel\": \"email\"\n}"
+            },
+            "url": { "raw": "{{base_url}}/auth/forgot-password", "host": ["{{base_url}}"], "path": ["auth", "forgot-password"] }
+          }
+        },
+        {
+          "name": "CC-51 Reset Password",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"dr.jensen@retinacare.org\",\n  \"code\": \"{{otp_code}}\",\n  \"new_password\": \"Clinician@2028!\"\n}"
+            },
+            "url": { "raw": "{{base_url}}/auth/reset-password", "host": ["{{base_url}}"], "path": ["auth", "reset-password"] }
+          }
+        },
+        {
+          "name": "CC-51 Logout Current Device",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Authorization", "value": "Bearer {{access_token}}" }],
+            "url": { "raw": "{{base_url}}/auth/logout", "host": ["{{base_url}}"], "path": ["auth", "logout"] }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Security, Sessions & Remote Logout",
+      "item": [
+        {
+          "name": "CC-03 Configure App PIN & Biometric",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{access_token}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"pin\": \"4829\",\n  \"biometric_enabled\": true\n}"
+            },
+            "url": { "raw": "{{base_url}}/auth/security-setup", "host": ["{{base_url}}"], "path": ["auth", "security-setup"] }
+          }
+        },
+        {
+          "name": "CC-03 Verify App PIN",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{access_token}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"pin\": \"4829\"\n}"
+            },
+            "url": { "raw": "{{base_url}}/auth/verify-pin", "host": ["{{base_url}}"], "path": ["auth", "verify-pin"] }
+          }
+        },
+        {
+          "name": "CC-55 List Active Sessions",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{access_token}}" }],
+            "url": { "raw": "{{base_url}}/sessions", "host": ["{{base_url}}"], "path": ["sessions"] }
+          }
+        },
+        {
+          "name": "CC-55 Logout All Devices (Remote Revocation)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Authorization", "value": "Bearer {{access_token}}" }],
+            "url": { "raw": "{{base_url}}/auth/logout-all", "host": ["{{base_url}}"], "path": ["auth", "logout-all"] }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Patients (CC-04 & CC-05)",
+      "item": [
+        {
+          "name": "CC-05 List Patients",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{access_token}}" }],
+            "url": { "raw": "{{base_url}}/patients?q=", "host": ["{{base_url}}"], "path": ["patients"], "query": [{ "key": "q", "value": "" }] }
+          }
+        },
+        {
+          "name": "CC-04 Create Patient",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const res = pm.response.json();",
+                  "if (res.patient && res.patient.id) pm.collectionVariables.set('patient_id', res.patient.id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{access_token}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"patient_code\": \"RC-2026-0412\",\n  \"full_name\": \"Arthur Pendelton\",\n  \"age\": 62,\n  \"sex\": \"Male\",\n  \"phone_number\": \"+14155550132\",\n  \"diabetes_type\": \"Type 2\",\n  \"diabetes_duration_years\": 14,\n  \"hba1c_percentage\": 7.8,\n  \"treatment_regimen\": \"Metformin 1000mg + Basal Insulin\",\n  \"clinical_notes\": \"Annual retinal screening follow-up requested.\"\n}"
+            },
+            "url": { "raw": "{{base_url}}/patients", "host": ["{{base_url}}"], "path": ["patients"] }
+          }
+        },
+        {
+          "name": "CC-05 View Patient Profile",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{access_token}}" }],
+            "url": { "raw": "{{base_url}}/patients/{{patient_id}}", "host": ["{{base_url}}"], "path": ["patients", "{{patient_id}}"] }
+          }
+        },
+        {
+          "name": "CC-05 Update Patient Profile",
+          "request": {
+            "method": "PUT",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{access_token}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"age\": 63,\n  \"diabetes_duration_years\": 15,\n  \"hba1c_percentage\": 7.4,\n  \"treatment_regimen\": \"Metformin 1000mg + GLP-1 RA\",\n  \"clinical_notes\": \"Updated glycemic history prior to screening.\"\n}"
+            },
+            "url": { "raw": "{{base_url}}/patients/{{patient_id}}", "host": ["{{base_url}}"], "path": ["patients", "{{patient_id}}"] }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Audit Logs",
+      "item": [
+        {
+          "name": "List Audit Logs",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{access_token}}" }],
+            "url": { "raw": "{{base_url}}/audit-logs", "host": ["{{base_url}}"], "path": ["audit-logs"] }
+          }
+        }
+      ]
+    }
+  ]
+}
